@@ -48,6 +48,20 @@ small{color:#777}
 <input id="friend" placeholder="اسم الصديق">
 <button class="action" onclick="addFriend()">إضافة صديق</button>
 </div>
+<hr>
+<h3>🔐 حسابك في REDA STORE</h3>
+
+<input id="email" type="email" placeholder="البريد الإلكتروني">
+
+<input id="password" type="password" placeholder="كلمة المرور">
+
+<button class="action" onclick="registerUser()">إنشاء حساب</button>
+
+<button class="action" onclick="loginUser()">تسجيل الدخول</button>
+
+<button class="action" onclick="logoutUser()">تسجيل الخروج</button>
+
+<p id="authStatus">لم تسجل الدخول بعد</p>
 <div id="friendList"></div>
 </section>
 
@@ -108,8 +122,21 @@ renderMessages();
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import { getAuth } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import { getFirestore } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+import {
+  getFirestore,
+  doc,
+  setDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDjBNrz4g23-C4RkNUpFm-F8wNXGjiVnYk",
@@ -124,7 +151,56 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
+window.registerUser = async function() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const status = document.getElementById("authStatus");
+
+  try {
+    if (!email || !password) {
+      throw new Error("أدخل البريد الإلكتروني وكلمة المرور");
+    }
+
+    const result = await createUserWithEmailAndPassword(auth, email, password);
+
+    await setDoc(doc(db, "users", result.user.uid), {
+      email: email,
+      createdAt: serverTimestamp()
+    });
+
+    status.textContent = "تم إنشاء الحساب بنجاح ❤️";
+  } catch (error) {
+    status.textContent = "خطأ: " + error.message;
+  }
+};
+
+window.loginUser = async function() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+  } catch (error) {
+    document.getElementById("authStatus").textContent =
+      "خطأ: " + error.message;
+  }
+};
+
+window.logoutUser = async function() {
+  try {
+    await signOut(auth);
+  } catch (error) {
+    document.getElementById("authStatus").textContent =
+      "خطأ: " + error.message;
+  }
+};
+
+onAuthStateChanged(auth, user => {
+  document.getElementById("authStatus").textContent =
+    user ? "مسجل الدخول: " + user.email : "لم تسجل الدخول بعد";
+});
+
 console.log("REDA STORE Firebase connected!");
-</script>
+  </script>
 </body>
 </html>
