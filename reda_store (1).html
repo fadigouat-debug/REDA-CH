@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#075e54"><title>REDA STORE</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e9edef;color:#17252b;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#075e54;color:white;padding:18px 16px 12px;position:sticky;top:0;z-index:3;box-shadow:0 2px 7px #0002}
+.brand{font-weight:900;font-size:23px;letter-spacing:.5px}.sub{font-size:12px;opacity:.8;margin-top:2px}
+.tabs{display:flex;gap:8px;margin-top:15px}.tab{flex:1;background:transparent;color:#d6eee9;border:0;padding:9px 4px;border-radius:9px;font-weight:700}.tab.active{background:#ffffff25;color:white}
+main{max-width:700px;margin:auto;padding:13px 12px 85px}.panel{display:none}.panel.active{display:block}
+.search{width:100%;padding:13px;border:0;border-radius:13px;background:white;font:inherit;margin-bottom:10px;outline:1px solid #dce3e5}
+.contact{display:flex;align-items:center;gap:12px;background:white;padding:13px;border-radius:14px;margin-bottom:8px;cursor:pointer}
+.avatar{width:47px;height:47px;border-radius:50%;display:grid;place-items:center;background:#d8eee8;color:#075e54;font-size:20px;font-weight:800;flex:none}
+.meta{flex:1;min-width:0}.meta b{display:block}.meta small{color:#718087;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+.time{font-size:11px;color:#718087}
+.card{background:white;border-radius:15px;padding:15px;margin-bottom:12px}
+input,textarea{font:inherit;border:1px solid #d4dfe2;border-radius:11px;padding:12px;width:100%;outline-color:#128c7e}
+button{font:inherit;border:0;border-radius:11px;background:#128c7e;color:white;padding:12px 15px;font-weight:700;cursor:pointer}
+.row{display:flex;gap:8px;margin-top:9px}.row>*{flex:1}
+.chathead{display:flex;align-items:center;gap:10px;background:white;border-radius:14px;padding:11px;margin-bottom:10px}
+.messages{height:48vh;min-height:270px;overflow:auto;background:#dce7df;border-radius:14px;padding:12px;background-image:radial-gradient(#fff8 1px,transparent 1px);background-size:18px 18px}
+.msg{max-width:82%;width:max-content;padding:9px 12px;border-radius:12px;background:white;margin:7px 0 7px auto;box-shadow:0 1px 2px #0001;overflow-wrap:anywhere}
+.msg.mine{background:#d9fdd3;margin-right:auto;margin-left:0}.msg small{display:block;color:#728078;font-size:10px;text-align:left;margin-top:4px}
+.send{display:flex;gap:7px;margin-top:9px}.send input{flex:1;background:white}
+.muted{color:#6d7b80;font-size:13px;line-height:1.7}.empty{text-align:center;color:#718087;padding:25px}
+footer{position:fixed;bottom:0;left:0;right:0;text-align:center;padding:9px;background:#f7f9f9;border-top:1px solid #dce3e5;color:#718087;font-size:11px}
+</style></head>
+<body>
+<header><div class="brand">🟢 REDA STORE</div><div class="sub">تواصل، دردشة، وشارك أفكارك</div>
+<nav class="tabs"><button class="tab active" data-tab="chats">الدردشات</button><button class="tab" data-tab="people">الأصدقاء</button><button class="tab" data-tab="profile">حسابي</button></nav></header>
+<main>
+<section class="panel active" id="chats">
+<input class="search" id="search" placeholder="🔎 ابحث في المحادثات...">
+<div id="chatList"></div>
+</section>
+<section class="panel" id="people">
+<div class="card"><b>إضافة صديق</b><p class="muted">أضف اسماً لبدء محادثة تجريبية على هذا الجهاز.</p>
+<input id="newName" maxlength="35" placeholder="اسم الصديق"><div class="row"><button id="addFriend">إضافة</button></div></div>
+<div id="peopleList"></div>
+</section>
+<section class="panel" id="profile">
+<div class="card"><div class="avatar" style="margin:auto;width:72px;height:72px">R</div><h2 style="text-align:center">REDA STORE</h2><p class="muted" style="text-align:center">مرحباً بك في مجتمع REDA STORE</p>
+<label class="muted">اسم العرض</label><input id="myName" maxlength="35" value="مستخدم REDA"><div class="row"><button id="saveProfile">حفظ الاسم</button></div></div>
+<div class="card"><b>حول النسخة</b><p class="muted">هذه نسخة أولية تجريبية. تحفظ الرسائل والأصدقاء محلياً في متصفح هذا الهاتف. لا يوجد اتصال بمستخدمين آخرين أو إرسال عبر الإنترنت في هذه النسخة.</p></div>
+</section>
+<section class="panel" id="chatView">
+<div class="chathead"><button id="back" style="padding:8px 12px">رجوع</button><div class="avatar" id="chatAvatar">?</div><div><b id="chatName">محادثة</b><div class="muted">محادثة محلية تجريبية</div></div></div>
+<div class="messages" id="messages"></div>
+<form class="send" id="sendForm"><input id="messageInput" maxlength="1000" placeholder="اكتب رسالة..." autocomplete="off"><button>إرسال</button></form>
+</section>
+</main><footer>REDA STORE • إصدار تجريبي للهاتف</footer>
+<script>
+const K='reda_store_demo_v1';let data;try{data=JSON.parse(localStorage.getItem(K))||null}catch(e){data=null}
+if(!data)data={me:'مستخدم REDA',friends:[{id:1,name:'فريق REDA',messages:[{text:'مرحباً بك في REDA STORE 👋',mine:false,time:Date.now()}]}],next:2};
+let current=null;
+const save=()=>localStorage.setItem(K,JSON.stringify(data));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function show(tab){document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));document.getElementById(tab).classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));if(tab==='chats')drawChats();if(tab==='people')drawPeople()}
+function drawChats(){let q=document.getElementById('search').value.trim().toLowerCase();let arr=data.friends.filter(f=>f.name.toLowerCase().includes(q));document.getElementById('chatList').innerHTML=arr.length?arr.map(f=>{let last=f.messages.at(-1);return `<div class="contact" data-id="${f.id}"><div class="avatar">${esc(f.name[0]||'?')}</div><div class="meta"><b>${esc(f.name)}</b><small>${last?esc(last.text):'ابدأ المحادثة'}</small></div><span class="time">${last?new Date(last.time).toLocaleTimeString('ar-DZ',{hour:'2-digit',minute:'2-digit'}):''}</span></div>`}).join(''):'<div class="empty">لا توجد محادثات مطابقة.</div>'}
+function drawPeople(){document.getElementById('peopleList').innerHTML=data.friends.map(f=>`<div class="contact"><div class="avatar">${esc(f.name[0]||'?')}</div><div class="meta"><b>${esc(f.name)}</b><small>صديق في هذا الجهاز</small></div><button data-open="${f.id}">مراسلة</button></div>`).join('')}
+function openChat(id){current=data.friends.find(f=>f.id===id);if(!current)return;document.getElementById('chatName').textContent=current.name;document.getElementById('chatAvatar').textContent=current.name[0]||'?';drawMessages();show('chatView')}
+function drawMessages(){let box=document.getElementById('messages');box.innerHTML=current.messages.map(m=>`<div class="msg ${m.mine?'mine':''}">${esc(m.text)}<small>${new Date(m.time).toLocaleTimeString('ar-DZ',{hour:'2-digit',minute:'2-digit'})}</small></div>`).join('')||'<div class="empty">ابدأ أول رسالة 👋</div>';box.scrollTop=box.scrollHeight}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>show(b.dataset.tab)));
+document.getElementById('search').addEventListener('input',drawChats);
+document.getElementById('addFriend').onclick=()=>{let n=document.getElementById('newName').value.trim();if(!n)return;if(data.friends.some(f=>f.name.toLowerCase()===n.toLowerCase())){alert('هذا الاسم موجود بالفعل');return}let f={id:data.next++,name:n,messages:[]};data.friends.push(f);save();document.getElementById('newName').value='';drawPeople()};
+document.addEventListener('click',e=>{let c=e.target.closest('[data-id]');if(c)openChat(Number(c.dataset.id));let b=e.target.closest('[data-open]');if(b)openChat(Number(b.dataset.open))});
+document.getElementById('sendForm').onsubmit=e=>{e.preventDefault();let input=document.getElementById('messageInput'),t=input.value.trim();if(!t||!current)return;current.messages.push({text:t,mine:true,time:Date.now()});input.value='';save();drawMessages()};
+document.getElementById('back').onclick=()=>show('chats');
+document.getElementById('myName').value=data.me;
+document.getElementById('saveProfile').onclick=()=>{data.me=document.getElementById('myName').value.trim()||'مستخدم REDA';save();alert('تم حفظ الاسم على هذا الجهاز')};
+save();drawChats();
+</script></body></html>
