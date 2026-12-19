@@ -16,12 +16,13 @@ nav button.active{color:#087e68;border-bottom:3px solid #087e68}
 .page.active{display:block}
 .card{background:white;padding:16px;margin:12px 0;border-radius:14px}
 input{width:100%;padding:13px;border:1px solid #ddd;border-radius:9px;margin:8px 0;font-size:16px}
-.action{background:#087e68;color:white;border:0;padding:12px 18px;border-radius:9px;font-size:15px}
+.action{background:#087e68;color:white;border:0;padding:12px 18px;border-radius:9px;font-size:15px;margin:4px}
 .message{background:#d9f8e9;padding:12px;border-radius:12px;margin:8px 0}
 small{color:#777}
 </style>
 </head>
 <body>
+
 <header>
 <h1>REDA STORE</h1>
 <p>تواصل مع أصدقائك ❤️</p>
@@ -48,31 +49,33 @@ small{color:#777}
 <input id="friend" placeholder="اسم الصديق">
 <button class="action" onclick="addFriend()">إضافة صديق</button>
 </div>
-<hr>
-<h3>🔐 حسابك في REDA STORE</h3>
-
-<input id="email" type="email" placeholder="البريد الإلكتروني">
-
-<input id="password" type="password" placeholder="كلمة المرور">
-
-<button class="action" onclick="registerUser()">إنشاء حساب</button>
-
-<button class="action" onclick="loginUser()">تسجيل الدخول</button>
-
-<button class="action" onclick="logoutUser()">تسجيل الخروج</button>
-
-<p id="authStatus">لم تسجل الدخول بعد</p>
 <div id="friendList"></div>
 </section>
 
 <section id="profile" class="page">
 <h2>👤 حسابي</h2>
+
 <div class="card">
 <h3>REDA STORE</h3>
 <p>مرحباً بك في تطبيقنا ❤️</p>
+
 <input id="username" placeholder="اكتب اسمك">
 <button class="action" onclick="saveName()">حفظ الاسم</button>
 <p id="savedName"></p>
+</div>
+
+<div class="card">
+<hr>
+<h3>🔐 حسابك في REDA STORE</h3>
+
+<input id="email" type="email" placeholder="البريد الإلكتروني">
+<input id="password" type="password" placeholder="كلمة المرور">
+
+<button class="action" onclick="registerUser()">إنشاء حساب</button>
+<button class="action" onclick="loginUser()">تسجيل الدخول</button>
+<button class="action" onclick="logoutUser()">تسجيل الخروج</button>
+
+<p id="authStatus">لم تسجل الدخول بعد</p>
 </div>
 </section>
 
@@ -83,18 +86,26 @@ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'))
 document.getElementById(id).classList.add('active');
 btn.classList.add('active');
 }
+
 let friends=JSON.parse(localStorage.getItem('redaFriends')||'[]');
 let messages=JSON.parse(localStorage.getItem('redaMessages')||'[]');
 
 function renderFriends(){
-document.getElementById('friendList').innerHTML=friends.map(f=>'<div class="card">👤 '+escapeHTML(f)+'</div>').join('');
+document.getElementById('friendList').innerHTML=
+friends.map(f=>'<div class="card">👤 '+escapeHTML(f)+'</div>').join('');
 }
+
 function renderMessages(){
-document.getElementById('chatList').innerHTML=messages.map(m=>'<div class="message">'+escapeHTML(m)+'</div>').join('');
+document.getElementById('chatList').innerHTML=
+messages.map(m=>'<div class="message">'+escapeHTML(m)+'</div>').join('');
 }
+
 function escapeHTML(s){
-return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+return String(s).replace(/[&<>"']/g,c=>({
+'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
 }
+
 function addFriend(){
 let f=document.getElementById('friend').value.trim();
 if(!f)return;
@@ -103,6 +114,7 @@ localStorage.setItem('redaFriends',JSON.stringify(friends));
 document.getElementById('friend').value='';
 renderFriends();
 }
+
 function sendMessage(){
 let m=document.getElementById('msg').value.trim();
 if(!m)return;
@@ -111,96 +123,106 @@ localStorage.setItem('redaMessages',JSON.stringify(messages));
 document.getElementById('msg').value='';
 renderMessages();
 }
+
 function saveName(){
 let n=document.getElementById('username').value.trim();
 localStorage.setItem('redaName',n);
 document.getElementById('savedName').textContent='اسمك: '+n;
 }
-document.getElementById('username').value=localStorage.getItem('redaName')||'';
+
+document.getElementById('username').value=
+localStorage.getItem('redaName')||'';
+
 renderFriends();
 renderMessages();
 </script>
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 
 import {
-  getAuth,
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  signOut,
-  onAuthStateChanged
+getAuth,
+createUserWithEmailAndPassword,
+signInWithEmailAndPassword,
+signOut,
+onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
 import {
-  getFirestore,
-  doc,
-  setDoc,
-  serverTimestamp
+getFirestore,
+doc,
+setDoc,
+serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyDjBNrz4g23-C4RkNUpFm-F8wNXGjiVnYk",
-  authDomain: "reda-store-57089.firebaseapp.com",
-  projectId: "reda-store-57089",
-  storageBucket: "reda-store-57089.firebasestorage.app",
-  messagingSenderId: "967729237587",
-  appId: "1:967729237587:web:734272d2e52b7b23cfc0a6"
+apiKey: "AIzaSyDjBNrz4g23-C4RkNUpFm-F8wNXGjiVnYk",
+authDomain: "reda-store-57089.firebaseapp.com",
+projectId: "reda-store-57089",
+storageBucket: "reda-store-57089.firebasestorage.app",
+messagingSenderId: "967729237587",
+appId: "1:967729237587:web:734272d2e52b7b23cfc0a6"
 };
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-window.registerUser = async function() {
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-  const status = document.getElementById("authStatus");
+window.registerUser = async function(){
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+const status=document.getElementById("authStatus");
 
-  try {
-    if (!email || !password) {
-      throw new Error("أدخل البريد الإلكتروني وكلمة المرور");
-    }
+try{
+if(!email || !password){
+throw new Error("أدخل البريد الإلكتروني وكلمة المرور");
+}
 
-    const result = await createUserWithEmailAndPassword(auth, email, password);
+const result=await createUserWithEmailAndPassword(auth,email,password);
 
-    await setDoc(doc(db, "users", result.user.uid), {
-      email: email,
-      createdAt: serverTimestamp()
-    });
+await setDoc(doc(db,"users",result.user.uid),{
+email:email,
+createdAt:serverTimestamp()
+});
 
-    status.textContent = "تم إنشاء الحساب بنجاح ❤️";
-  } catch (error) {
-    status.textContent = "خطأ: " + error.message;
-  }
+status.textContent="تم إنشاء الحساب بنجاح ❤️";
+
+}catch(error){
+status.textContent="خطأ: "+error.message;
+}
 };
 
-window.loginUser = async function() {
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
+window.loginUser = async function(){
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
 
-  try {
-    await signInWithEmailAndPassword(auth, email, password);
-  } catch (error) {
-    document.getElementById("authStatus").textContent =
-      "خطأ: " + error.message;
-  }
+try{
+if(!email || !password){
+throw new Error("أدخل البريد الإلكتروني وكلمة المرور");
+}
+await signInWithEmailAndPassword(auth,email,password);
+}catch(error){
+document.getElementById("authStatus").textContent=
+"خطأ: "+error.message;
+}
 };
 
-window.logoutUser = async function() {
-  try {
-    await signOut(auth);
-  } catch (error) {
-    document.getElementById("authStatus").textContent =
-      "خطأ: " + error.message;
-  }
+window.logoutUser = async function(){
+try{
+await signOut(auth);
+}catch(error){
+document.getElementById("authStatus").textContent=
+"خطأ: "+error.message;
+}
 };
 
-onAuthStateChanged(auth, user => {
-  document.getElementById("authStatus").textContent =
-    user ? "مسجل الدخول: " + user.email : "لم تسجل الدخول بعد";
+onAuthStateChanged(auth,user=>{
+document.getElementById("authStatus").textContent=
+user ? "مسجل الدخول: "+user.email : "لم تسجل الدخول بعد";
 });
 
 console.log("REDA STORE Firebase connected!");
-  </script>
+</script>
+
 </body>
 </html>
