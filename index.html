@@ -2,389 +2,354 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>REDA STORE</title>
-
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:#101827;
-  color:white;
-}
-header{
-  background:#17243a;
-  padding:20px;
-  text-align:center;
-  border-bottom:2px solid #16c79a;
-}
+body{margin:0;background:#101827;color:white;font-family:Arial}
+header{background:#17243a;padding:20px;text-align:center;border-bottom:2px solid #16c79a}
 header h1{margin:0;color:#16c79a}
-header p{margin:8px 0 0;color:#ccd6e5}
-nav{
-  display:flex;
-  justify-content:space-around;
-  background:#17243a;
-  padding:12px 5px;
-  position:sticky;
-  top:0;
-}
-nav button{
-  background:transparent;
-  color:white;
-  border:0;
-  padding:10px;
-  font-size:14px;
-}
+nav{display:flex;justify-content:space-around;background:#17243a;position:sticky;top:0}
+nav button{background:none;color:white;border:0;padding:15px 8px}
 nav button.active{color:#16c79a}
-main{padding:15px;max-width:650px;margin:auto}
+main{max-width:650px;margin:auto;padding:15px}
 .page{display:none}
 .page.active{display:block}
-.card{
-  background:#1b2a41;
-  padding:16px;
-  border-radius:12px;
-  margin:15px 0;
-}
-input{
-  display:block;
-  width:100%;
-  padding:13px;
-  margin:10px 0;
-  border:1px solid #40516b;
-  border-radius:8px;
-  background:#101827;
-  color:white;
-  font-size:15px;
-}
-button.action{
-  background:#16c79a;
-  color:#071b19;
-  border:0;
-  border-radius:8px;
-  padding:12px 16px;
-  margin:5px 0;
-  width:100%;
-  font-weight:bold;
-  font-size:15px;
-}
-button.danger{background:#d9534f;color:white}
-.item{
-  background:#263750;
-  padding:12px;
-  margin:8px 0;
-  border-radius:8px;
-  overflow-wrap:anywhere;
-}
+.card,.item{background:#1b2a41;padding:15px;border-radius:12px;margin:12px 0}
+input{width:100%;padding:13px;margin:8px 0;border-radius:8px;border:1px solid #40516b;background:#101827;color:white}
+.action{width:100%;padding:12px;margin:5px 0;border:0;border-radius:8px;background:#16c79a;color:#071b19;font-weight:bold}
+.danger{background:#d9534f;color:white}
+.item{overflow-wrap:anywhere}
 small{color:#b8c6d9}
-#authStatus{color:#16c79a;overflow-wrap:anywhere}
-hr{border:0;border-top:1px solid #40516b;margin:20px 0}
-footer{text-align:center;color:#8797ad;padding:20px}
+#status{color:#16c79a;overflow-wrap:anywhere}
+#messages{max-height:350px;overflow:auto}
+.message{background:#263750;padding:10px;margin:7px;border-radius:10px}
+.mine{border-right:3px solid #16c79a}
 </style>
 </head>
-
 <body>
 
 <header>
-  <h1>REDA STORE</h1>
-  <p>تواصل مع أصدقائك ❤️</p>
+<h1>REDA STORE</h1>
+<p>تواصل مع أصدقائك ❤️</p>
 </header>
 
 <nav>
-  <button class="active" onclick="showPage('chats',this)">💬 الدردشات</button>
-  <button onclick="showPage('friends',this)">👥 الأصدقاء</button>
-  <button onclick="showPage('profile',this)">👤 حسابي</button>
+<button class="active" onclick="page('chats',this)">💬 الدردشات</button>
+<button onclick="page('friends',this)">👥 الأصدقاء</button>
+<button onclick="page('profile',this)">👤 حسابي</button>
 </nav>
 
 <main>
 
 <section id="chats" class="page active">
-  <h2>💬 الدردشات</h2>
-  <div id="chatList"></div>
-
-  <div class="card">
-    <input id="msg" placeholder="اكتب رسالتك...">
-    <button class="action" onclick="sendMessage()">إرسال</button>
-  </div>
+<h2>💬 الدردشات</h2>
+<div id="chatList" class="card">اختر صديقاً من قائمة الأصدقاء لبدء الدردشة.</div>
+<div id="conversation" style="display:none">
+<h3 id="chatTitle"></h3>
+<div id="messages"></div>
+<div class="card">
+<input id="messageInput" placeholder="اكتب رسالتك...">
+<button class="action" onclick="sendMessage()">إرسال ❤️</button>
+</div>
+</div>
 </section>
 
 <section id="friends" class="page">
-  <h2>👥 الأصدقاء</h2>
-
-  <div class="card">
-    <input id="friend" placeholder="اسم الصديق">
-    <button class="action" onclick="addFriend()">إضافة صديق</button>
-  </div>
-
-  <div id="friendList"></div>
+<h2>👥 الأصدقاء</h2>
+<div class="card">
+<h3>إضافة صديق</h3>
+<input id="friendEmail" type="email" placeholder="البريد الإلكتروني للصديق">
+<button class="action" onclick="sendRequest()">إرسال طلب صداقة</button>
+</div>
+<h3>طلبات الصداقة</h3>
+<div id="requests"></div>
+<h3>أصدقائي</h3>
+<div id="friendsList"></div>
 </section>
 
 <section id="profile" class="page">
-  <h2>👤 حسابي</h2>
-
-  <div class="card">
-    <h3>REDA STORE</h3>
-    <p>مرحباً بك في تطبيقنا ❤️</p>
-
-    <input id="username" placeholder="اكتب اسمك">
-    <button class="action" onclick="saveName()">حفظ الاسم</button>
-    <p id="savedName"></p>
-
-    <hr>
-
-    <h3>🔐 حسابك في REDA STORE</h3>
-
-    <input id="email" type="email" placeholder="البريد الإلكتروني">
-    <input id="password" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)">
-
-    <button class="action" onclick="registerUser()">إنشاء حساب</button>
-    <button class="action" onclick="loginUser()">تسجيل الدخول</button>
-    <button class="action danger" onclick="logoutUser()">تسجيل الخروج</button>
-
-    <p id="authStatus">لم تسجل الدخول بعد</p>
-  </div>
+<h2>👤 حسابي</h2>
+<div class="card">
+<input id="username" placeholder="اسمك">
+<button class="action" onclick="saveName()">حفظ الاسم</button>
+<hr>
+<h3>🔐 حساب REDA STORE</h3>
+<input id="email" type="email" placeholder="البريد الإلكتروني">
+<input id="password" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)">
+<button class="action" onclick="registerUser()">إنشاء حساب</button>
+<button class="action" onclick="loginUser()">تسجيل الدخول</button>
+<button class="action danger" onclick="logoutUser()">تسجيل الخروج</button>
+<p id="status">جاري الاتصال...</p>
+</div>
 </section>
 
 </main>
 
-<footer>REDA STORE © 2026</footer>
-
 <script>
-function showPage(pageId,button){
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  document.getElementById(pageId).classList.add('active');
-
-  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-  button.classList.add('active');
+function page(id,btn){
+ document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+ btn.classList.add('active');
 }
-
-function getData(key){
-  try{return JSON.parse(localStorage.getItem(key)) || []}
-  catch(e){return []}
-}
-
-function addFriend(){
-  const input=document.getElementById('friend');
-  const name=input.value.trim();
-
-  if(!name){
-    alert('اكتب اسم الصديق أولاً');
-    return;
-  }
-
-  const friends=getData('reda_friends');
-  friends.push(name);
-  localStorage.setItem('reda_friends',JSON.stringify(friends));
-
-  input.value='';
-  renderFriends();
-}
-
-function renderFriends(){
-  const friends=getData('reda_friends');
-  const list=document.getElementById('friendList');
-
-  list.innerHTML='';
-
-  friends.forEach((name,index)=>{
-    const item=document.createElement('div');
-    item.className='item';
-
-    const title=document.createElement('span');
-    title.textContent='👤 '+name;
-
-    const remove=document.createElement('button');
-    remove.className='action danger';
-    remove.textContent='حذف';
-    remove.onclick=()=>{
-      friends.splice(index,1);
-      localStorage.setItem('reda_friends',JSON.stringify(friends));
-      renderFriends();
-    };
-
-    item.appendChild(title);
-    item.appendChild(remove);
-    list.appendChild(item);
-  });
-}
-
-function sendMessage(){
-  const input=document.getElementById('msg');
-  const message=input.value.trim();
-
-  if(!message){
-    alert('اكتب رسالة أولاً');
-    return;
-  }
-
-  const messages=getData('reda_messages');
-  messages.push({
-    text:message,
-    date:new Date().toLocaleString('ar')
-  });
-
-  localStorage.setItem('reda_messages',JSON.stringify(messages));
-  input.value='';
-  renderMessages();
-}
-
-function renderMessages(){
-  const messages=getData('reda_messages');
-  const list=document.getElementById('chatList');
-
-  list.innerHTML='';
-
-  messages.forEach(message=>{
-    const item=document.createElement('div');
-    item.className='item';
-
-    const text=document.createElement('p');
-    text.textContent=message.text;
-
-    const date=document.createElement('small');
-    date.textContent=message.date;
-
-    item.appendChild(text);
-    item.appendChild(date);
-    list.appendChild(item);
-  });
-}
-
-function saveName(){
-  const name=document.getElementById('username').value.trim();
-
-  if(!name){
-    alert('اكتب اسمك أولاً');
-    return;
-  }
-
-  localStorage.setItem('reda_name',name);
-  document.getElementById('savedName').textContent='اسمك: '+name;
-
-  if(window.saveFirebaseName){
-    window.saveFirebaseName(name);
-  }
-}
-
-function loadName(){
-  const name=localStorage.getItem('reda_name') || '';
-  document.getElementById('username').value=name;
-
-  if(name){
-    document.getElementById('savedName').textContent='اسمك: '+name;
-  }
-}
-
-renderFriends();
-renderMessages();
-loadName();
 </script>
 
 <script type="module">
-import { initializeApp }
+import {initializeApp}
 from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 
 import {
-  getAuth,
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  signOut,
-  onAuthStateChanged
-}
-from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+ getAuth,createUserWithEmailAndPassword,
+ signInWithEmailAndPassword,signOut,onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
 import {
-  getFirestore,
-  doc,
-  setDoc
+ getFirestore,doc,setDoc,getDoc,collection,
+ query,where,getDocs,addDoc,updateDoc,
+ onSnapshot,orderBy
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyDjBNrz4g23-C4RkNUpFm-F8wNXGjiVnYk",
+ authDomain:"reda-store-57089.firebaseapp.com",
+ projectId:"reda-store-57089",
+ storageBucket:"reda-store-57089.firebasestorage.app",
+ messagingSenderId:"967729237587",
+ appId:"1:967729237587:web:734272d2e52b7b23cfc0a6"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+
+const status=document.getElementById('status');
+let currentUser=null;
+let activeChat=null;
+let stopFriends=null;
+let stopRequests=null;
+let stopMessages=null;
+
+function showError(e){
+ status.textContent='خطأ: '+e.message;
 }
-from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
-const firebaseConfig = {
-  apiKey: "AIzaSyDjBNrz4g23-C4RkNUpFm-F8wNXGjiVnYk",
-  authDomain: "reda-store-57089.firebaseapp.com",
-  projectId: "reda-store-57089",
-  storageBucket: "reda-store-57089.firebasestorage.app",
-  messagingSenderId: "967729237587",
-  appId: "1:967729237587:web:734272d2e52b7b23cfc0a6"
+window.registerUser=async()=>{
+ const email=document.getElementById('email').value.trim().toLowerCase();
+ const password=document.getElementById('password').value;
+ if(!email||password.length<6){
+  status.textContent='أدخل بريداً صحيحاً وكلمة مرور من 6 أحرف على الأقل';
+  return;
+ }
+ try{
+  const result=await createUserWithEmailAndPassword(auth,email,password);
+  await setDoc(doc(db,'users',result.user.uid),{
+   email,name:document.getElementById('username').value.trim(),
+   createdAt:Date.now()
+  });
+  status.textContent='تم إنشاء الحساب ❤️';
+ }catch(e){showError(e)}
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-
-const status = document.getElementById('authStatus');
-
-window.registerUser = async function(){
-  const email=document.getElementById('email').value.trim();
-  const password=document.getElementById('password').value;
-
-  if(!email || password.length<6){
-    status.textContent='أدخل بريداً صحيحاً وكلمة مرور من 6 أحرف على الأقل.';
-    return;
-  }
-
-  try{
-    const result=await createUserWithEmailAndPassword(auth,email,password);
-
-    await setDoc(doc(db,'users',result.user.uid),{
-      email:email,
-      name:localStorage.getItem('reda_name') || '',
-      createdAt:new Date().toISOString()
-    });
-
-    status.textContent='تم إنشاء الحساب بنجاح ❤️';
-  }catch(error){
-    status.textContent='خطأ: '+error.message;
-  }
+window.loginUser=async()=>{
+ const email=document.getElementById('email').value.trim();
+ const password=document.getElementById('password').value;
+ try{
+  await signInWithEmailAndPassword(auth,email,password);
+ }catch(e){showError(e)}
 };
 
-window.loginUser = async function(){
-  const email=document.getElementById('email').value.trim();
-  const password=document.getElementById('password').value;
-
-  try{
-    await signInWithEmailAndPassword(auth,email,password);
-    status.textContent='تم تسجيل الدخول بنجاح ❤️';
-  }catch(error){
-    status.textContent='خطأ: '+error.message;
-  }
+window.logoutUser=async()=>{
+ try{await signOut(auth)}
+ catch(e){showError(e)}
 };
 
-window.logoutUser = async function(){
-  try{
-    await signOut(auth);
-    status.textContent='تم تسجيل الخروج.';
-  }catch(error){
-    status.textContent='خطأ: '+error.message;
-  }
+window.saveName=async()=>{
+ if(!currentUser){status.textContent='سجل الدخول أولاً';return}
+ const name=document.getElementById('username').value.trim();
+ if(!name){status.textContent='اكتب اسمك';return}
+ try{
+  await setDoc(doc(db,'users',currentUser.uid),{
+   name,email:currentUser.email
+  },{merge:true});
+  status.textContent='تم حفظ الاسم ❤️';
+ }catch(e){showError(e)}
 };
 
-window.saveFirebaseName = async function(name){
-  const user=auth.currentUser;
-
-  if(!user) return;
-
-  try{
-    await setDoc(doc(db,'users',user.uid),{
-      name:name,
-      email:user.email
-    },{merge:true});
-
-    status.textContent='تم حفظ الاسم في حسابك ❤️';
-  }catch(error){
-    status.textContent='تعذر حفظ الاسم: '+error.message;
-  }
-};
-
-onAuthStateChanged(auth,user=>{
-  if(user){
-    status.textContent='متصل بالحساب: '+user.email;
-  }else{
-    status.textContent='لم تسجل الدخول بعد';
-  }
+onAuthStateChanged(auth,async user=>{
+ currentUser=user;
+ if(!user){
+  status.textContent='لم تسجل الدخول';
+  document.getElementById('friendsList').innerHTML='';
+  document.getElementById('requests').innerHTML='';
+  document.getElementById('chatList').textContent='سجل الدخول لعرض أصدقائك';
+  if(stopFriends)stopFriends();
+  if(stopRequests)stopRequests();
+  if(stopMessages)stopMessages();
+  activeChat=null;
+  document.getElementById('conversation').style.display='none';
+  return;
+ }
+ status.textContent='متصل: '+user.email;
+ document.getElementById('email').value=user.email||'';
+ const userRef=doc(db,'users',user.uid);
+ const userSnap=await getDoc(userRef);
+ if(!userSnap.exists()){
+  await setDoc(userRef,{email:user.email,name:''});
+ }
+ document.getElementById('username').value=
+  (await getDoc(userRef)).data()?.name||'';
+ loadFriends();
+ loadRequests();
 });
-</script>
 
+window.sendRequest=async()=>{
+ if(!currentUser)return;
+ const email=document.getElementById('friendEmail').value.trim().toLowerCase();
+ if(!email){alert('اكتب بريد الصديق');return}
+ if(email===currentUser.email.toLowerCase()){
+  alert('لا يمكنك إضافة نفسك');return;
+ }
+ try{
+  const found=await getDocs(query(collection(db,'users'),where('email','==',email)));
+  if(found.empty){alert('لم نجد حساباً بهذا البريد');return}
+  const target=found.docs[0];
+  const receiverId=target.id;
+  const old=await getDocs(query(collection(db,'friendRequests'),
+   where('senderId','==',currentUser.uid),
+   where('receiverId','==',receiverId)));
+  if(!old.empty){alert('أرسلت طلباً لهذا الحساب من قبل');return}
+  await addDoc(collection(db,'friendRequests'),{
+   senderId:currentUser.uid,
+   receiverId,
+   senderEmail:currentUser.email,
+   receiverEmail:email,
+   senderName:document.getElementById('username').value||currentUser.email,
+   receiverName:target.data().name||email,
+   status:'pending',
+   createdAt:Date.now()
+  });
+  document.getElementById('friendEmail').value='';
+  alert('تم إرسال طلب الصداقة ❤️');
+ }catch(e){alert('خطأ: '+e.message)}
+};
+
+function loadRequests(){
+ if(stopRequests)stopRequests();
+ const q=query(collection(db,'friendRequests'),
+  where('receiverId','==',currentUser.uid),
+  where('status','==','pending'));
+ stopRequests=onSnapshot(q,snap=>{
+  const box=document.getElementById('requests');
+  box.innerHTML='';
+  snap.forEach(d=>{
+   const r=d.data();
+   const item=document.createElement('div');
+   item.className='item';
+   const label=document.createElement('p');
+   label.textContent='طلب من: '+(r.senderName||r.senderEmail);
+   const accept=document.createElement('button');
+   accept.className='action';
+   accept.textContent='قبول الصداقة';
+   accept.onclick=()=>acceptRequest(d.id);
+   item.append(label,accept);
+   box.appendChild(item);
+  });
+ },e=>status.textContent='خطأ في الطلبات: '+e.message);
+}
+
+window.acceptRequest=async id=>{
+ try{
+  await updateDoc(doc(db,'friendRequests',id),{status:'accepted'});
+ }catch(e){alert('خطأ: '+e.message)}
+};
+
+function loadFriends(){
+ if(stopFriends)stopFriends();
+ const box=document.getElementById('friendsList');
+ box.innerHTML='';
+ const q1=query(collection(db,'friendRequests'),
+  where('senderId','==',currentUser.uid),
+  where('status','==','accepted'));
+ const q2=query(collection(db,'friendRequests'),
+  where('receiverId','==',currentUser.uid),
+  where('status','==','accepted'));
+ let a=[],b=[];
+ const draw=()=>{
+  box.innerHTML='';
+  const all=[...a,...b];
+  if(!all.length)box.textContent='لا يوجد أصدقاء بعد.';
+  all.forEach(r=>{
+   const otherId=r.senderId===currentUser.uid?r.receiverId:r.senderId;
+   const otherName=r.senderId===currentUser.uid?
+    (r.receiverName||r.receiverEmail):(r.senderName||r.senderEmail);
+   const item=document.createElement('div');
+   item.className='item';
+   const label=document.createElement('p');
+   label.textContent='👤 '+otherName;
+   const open=document.createElement('button');
+   open.className='action';
+   open.textContent='فتح الدردشة';
+   open.onclick=()=>openChat(otherId,otherName);
+   item.append(label,open);
+   box.appendChild(item);
+  });
+ };
+ const un1=onSnapshot(q1,s=>{a=s.docs.map(x=>x.data());draw()});
+ const un2=onSnapshot(q2,s=>{b=s.docs.map(x=>x.data());draw()});
+ stopFriends=()=>{un1();un2()};
+}
+
+async function openChat(friendId,name){
+ try{
+  const ids=[currentUser.uid,friendId].sort();
+  const chatId=ids.join('_');
+  const chatRef=doc(db,'chats',chatId);
+  const chatSnap=await getDoc(chatRef);
+  if(!chatSnap.exists()){
+   await setDoc(chatRef,{members:ids,createdAt:Date.now()});
+  }
+  activeChat=chatId;
+  document.getElementById('conversation').style.display='block';
+  document.getElementById('chatTitle').textContent='💬 '+name;
+  document.getElementById('messages').innerHTML='';
+  if(stopMessages)stopMessages();
+  const q=query(collection(db,'chats',chatId,'messages'),orderBy('createdAt'));
+  stopMessages=onSnapshot(q,snap=>{
+   const box=document.getElementById('messages');
+   box.innerHTML='';
+   snap.forEach(d=>{
+    const m=d.data();
+    const item=document.createElement('div');
+    item.className='message'+(m.senderId===currentUser.uid?' mine':'');
+    const content=document.createElement('div');
+    content.textContent=(m.senderId===currentUser.uid?'أنت: ':'الصديق: ')+m.text;
+    const date=document.createElement('small');
+    date.textContent=new Date(m.createdAt).toLocaleString('ar');
+    item.append(content,date);
+    box.appendChild(item);
+   });
+   box.scrollTop=box.scrollHeight;
+  },e=>status.textContent='خطأ في الرسائل: '+e.message);
+  document.getElementById('chatList').textContent='الدردشة الحالية مع '+name;
+  document.querySelectorAll('nav button')[0].click();
+ }catch(e){alert('تعذر فتح الدردشة: '+e.message)}
+}
+
+window.sendMessage=async()=>{
+ if(!currentUser||!activeChat)return;
+ const input=document.getElementById('messageInput');
+ const text=input.value.trim();
+ if(!text)return;
+ try{
+  await addDoc(collection(db,'chats',activeChat,'messages'),{
+   senderId:currentUser.uid,
+   text,
+   createdAt:Date.now()
+  });
+  input.value='';
+ }catch(e){alert('تعذر إرسال الرسالة: '+e.message)}
+};
+</script>
 </body>
 </html>
