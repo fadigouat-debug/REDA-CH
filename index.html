@@ -106,5 +106,25 @@ document.getElementById('username').value=localStorage.getItem('redaName')||'';
 renderFriends();
 renderMessages();
 </script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getFirestore } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDjBNrz4g23-C4RkNUpFm-F8wNXGjiVnYk",
+  authDomain: "reda-store-57089.firebaseapp.com",
+  projectId: "reda-store-57089",
+  storageBucket: "reda-store-57089.firebasestorage.app",
+  messagingSenderId: "967729237587",
+  appId: "1:967729237587:web:734272d2e52b7b23cfc0a6"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+console.log("REDA STORE Firebase connected!");
+</script>
 </body>
 </html>
